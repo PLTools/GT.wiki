@@ -8,7 +8,7 @@ In the following section we describe our approach in a nutshell by a typical exa
 
 == Example: Processing Expressions ==
 
-Let us have the following type for a simple arithmetic expressions:
+Let us have the following type for simple arithmetic expressions:
 
 ```ocaml
  type expr = 
