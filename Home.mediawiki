@@ -10,13 +10,11 @@ In the following section we describe our approach in a nutshell by a typical exa
 
 Let us have the following type for a simple arithmetic expressions:
 
-<syntaxhighlight lang="ocaml">
-type expr = 
-  Add of expr * expr 
-| Mul of expr * expr 
-| Int of int
-| Var of string
-</syntaxhighlight>
+ type expr = 
+   Add of expr * expr 
+ | Mul of expr * expr 
+ | Int of int
+ | Var of string
 
 One of the first typical "boilerplate" tasks is printing; much like other available generic frameworks this simple goal can be achieved with our library by a little
 decoration of the original declaration:
