@@ -29,7 +29,7 @@ decoration of the original declaration:
  | Var of GT.string with show
 ```
 
-We replaced here **type** with "`@type`", "`int`" and "`string`" with "`GT.int`" and "`GT.string`" respectively, and added "`with show`" to the end of the type declaration 
+We replaced here <b>type</b> with "`@type`", "`int`" and "`string`" with "`GT.int`" and "`GT.string`" respectively, and added "`with show`" to the end of the type declaration 
 to make the framework generate all "boilerplate" code for us. "`GT.int`" and 
 "`GT.string`" are synonyms for the regular standard types, equipped with some
 additional generic features; alternatively, we could just add "`open GT`" to the
