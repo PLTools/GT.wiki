@@ -29,11 +29,11 @@ decoration of the original declaration:
  | Var of GT.string with show
 ```
 
-We replaced here "<tt>type</tt>" with "<tt>@type</tt>", "<tt>int</tt>" and "<tt>string</tt>" with "<tt>GT.int</tt>" and "<tt>GT.string</tt>" respectively, and added "<tt>with show</t>>" to the end of type declaration to make the framework generate all "boilerplate" code for us. "<tt>GT.int</tt>" and 
+We replaced here "<tt>type</tt>" with "<tt>@type</tt>", "<tt>int</tt>" and "<tt>string</tt>" with "<tt>GT.int</tt>" and "<tt>GT.string</tt>" respectively, and added "<tt>with show</t>" to the end of type declaration to make the framework generate all "boilerplate" code for us. "<tt>GT.int</tt>" and 
 "<tt>GT.string</tt>" are two synonyms for regular standard types, equipped with some
 additional generic features; alternatively, we could just add "<tt>open GT</tt>" to the
 beginning of the code snippet and use short names. Further we will continue to
-explicitly mention the features of the framework in a fully-qualified form. 
+explicitly mention features of the framework in a fully-qualified form. 
 
 Having made this, we can instantly print expressions with the following
 (a bit cryptic) construct:
@@ -44,10 +44,10 @@ Having made this, we can instantly print expressions with the following
 
 Here
 
-  * "`GT.transform(expr)`" - type-indexed function, applied to the type "`expr`"; in our framework all computations are performed by this single function;
-  * "`new @expr[show]`" - an expression, which creates a _transformation object_, encapsulating the "show" functionality for type "`expr`";  
-  * we provide unit value as additional parameter, which in fact is not used; think of it as an initial value for fold-like transformations;
-  * the rest is the expression tree we're going to show.
+* "<tt>GT.transform(expr)</tt>" - type-indexed function, applied to the type "<tt>expr</tt>"; in our framework all computations are performed by this single function;
+* "<tt>new @expr[show]</tt>" - an expression, which creates a _transformation object_, encapsulating the "show" functionality for type "<tt>expr</tt>";  
+* we provide unit value as additional parameter, which in fact is not used; think of it as an initial value for fold-like transformations;
+* the rest is the expression tree we're going to show.
 
 The result of this expression evaluation, as expected, is
 
