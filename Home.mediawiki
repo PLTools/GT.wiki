@@ -19,13 +19,11 @@ Let us have the following type for a simple arithmetic expressions:
 One of the first typical "boilerplate" tasks is printing; much like other available generic frameworks this simple goal can be achieved with our library by a little
 decoration of the original declaration:
 
-{{{
-@type expr = 
-  Add of expr * expr 
-| Mul of expr * expr 
-| Int of GT.int
-| Var of GT.string with show
-}}}
+ @type expr = 
+   Add of expr * expr 
+ | Mul of expr * expr 
+ | Int of GT.int
+ | Var of GT.string with show
 
 We replaced here "`type`" with "`@type`", "`int`" and "`string`" with "`GT.int`" and "`GT.string`" respectively, and added "`with show`" to the end of the type declaration 
 to make the framework generate all "boilerplate" code for us. "`GT.int`" and 
@@ -37,9 +35,7 @@ explicitly mention the features of the framework in a fully-qualified form.
 Having made this, we can instantly print expressions with the following
 (a bit cryptic) construct:
 
-{{{
-GT.transform(expr) (new @expr[show]) () (Mul (Var "a", Add (Int 1, Var "b")))
-}}}
+ GT.transform(expr) (new @expr[show]) () (Mul (Var "a", Add (Int 1, Var "b")))
 
 Here
 
@@ -50,9 +46,7 @@ Here
 
 The result of this expression evaluation, as expected, is
 
-{{{
-Mul (Var (a), Add (Int (1), Var (b)))
-}}}
+ Mul (Var (a), Add (Int (1), Var (b)))
 
 In our framework (at least by now) all transformations are expressed by the following common pattern:
 
@@ -76,20 +70,16 @@ In our example the phrase "`with show`" makes the framework to invoke a used-def
 The key feature of the approach we advocate here is that object-oriented representation of transformations makes them quite easy to modify.
 For example, if we are not satisfied by the "default" behavior of "show", we can adjust it only for the "cases of interest":
 
-{{{
-class show' =
-  object inherit @expr[show]
-    method c_Var _ _ s = s
-  end
+ class show' =
+   object inherit @expr[show]
+     method c_Var _ _ s = s
+   end
 
-GT.transform(expr) (new show') () (Mul (Var "a", Add (Int 1, Var "b")))
-}}}
+ GT.transform(expr) (new show') () (Mul (Var "a", Add (Int 1, Var "b")))
 
 Now the result is
 
-{{{
-Mul (a, Add (Int (1), b))
-}}}
+ Mul (a, Add (Int (1), b))
 
 We fixed only the "case of interest"; method "`c_Var`" takes three arguments -
 the inherited attribute (which is always unit here), the original value (actually, _augmented_
@@ -97,31 +87,25 @@ original value, see below), and immediate arguments of corresponding constructor
 
 If we still not satisfied with the result, we can further proceed with fixing things up:
 
-{{{
-class show'' =
-  object inherit show'
-    method c_Int _ _ i = string_of_int i
-  end
+ class show'' =
+   object inherit show'
+     method c_Int _ _ i = string_of_int i
+   end
 
-GT.transform(expr) (new show'') () (Mul (Var "a", Add (Int 1, Var "b")))
-}}}
+ GT.transform(expr) (new show'') () (Mul (Var "a", Add (Int 1, Var "b")))
 
 The result now is
 
-{{{
-Mul (a, Add (1, b))
-}}}
+ Mul (a, Add (1, b))
 
 In the next step we're going to switch to infix representation of operators; this case is interesting since we have to adjust the behavior of the transformation not only for the single node, but to all its sub-trees as well. Fortunately, this is easy:
 
-{{{
-class show''' =
-  object inherit show''
-    method c_Add _ _ x y = x.GT.fx () ^ " + " ^ y.GT.fx ()    
-    method c_Mul _ _ x y = x.GT.fx () ^ " * " ^ y.GT.fx ()    
-  end
-GT.transform(expr) (new show''') () (Mul (Var "a", Add (Int 1, Var "b")))
-}}}
+ class show''' =
+   object inherit show''
+     method c_Add _ _ x y = x.GT.fx () ^ " + " ^ y.GT.fx ()    
+     method c_Mul _ _ x y = x.GT.fx () ^ " * " ^ y.GT.fx ()    
+   end
+ GT.transform(expr) (new show''') () (Mul (Var "a", Add (Int 1, Var "b")))
 
 Method "`c_Add`" takes four arguments:
 
@@ -141,129 +125,113 @@ Only values of types, corresponding to type variables and the "root type" are au
 
 Finally, we may want to provide a complete infix representation (including a minimal amount of necessary brackets):
 
-{{{
-class show'''' =
-  let enclose op p x y =
-    let prio = function 
-      | Add (_, _) -> 1 
-      | Mul (_, _) -> 2 
-      | _ -> 3 
-    in  
-    let bracket f x = if f then "(" ^ x ^ ")" else x in
-    bracket (p >  prio x.GT.x) (x.GT.fx ()) ^ op ^
-    bracket (p >= prio y.GT.x) (y.GT.fx ())
-  in
-  object inherit show'''
-    method c_Mul _ _ x y = enclose "*" 2 x y
-    method c_Add _ _ x y = enclose "+" 1 x y
-  end
-}}}
+ class show'''' =
+   let enclose op p x y =
+     let prio = function 
+       | Add (_, _) -> 1 
+       | Mul (_, _) -> 2 
+       | _ -> 3 
+     in  
+     let bracket f x = if f then "(" ^ x ^ ")" else x in
+     bracket (p >  prio x.GT.x) (x.GT.fx ()) ^ op ^
+     bracket (p >= prio y.GT.x) (y.GT.fx ())
+   in
+   object inherit show'''
+     method c_Mul _ _ x y = enclose "*" 2 x y
+     method c_Add _ _ x y = enclose "+" 1 x y
+   end
 
 On the final note for this example we point out that all these flavors of "show" transformation coexist simultaneously; any of them can be used as a starting point for further adjustments.
 
 Our next example is variable-collecting function. For this purpose we add "`foldl`" the the list of user-defined plugins:
 
-{{{
-@type expr = 
-  Add of expr * expr 
-| Mul of expr * expr 
-| Int of GT.int
-| Var of GT.string with show, foldl
-}}}
+ @type expr = 
+   Add of expr * expr 
+ | Mul of expr * expr 
+ | Int of GT.int
+ | Var of GT.string with show, foldl
 
 With this plugin enabled we can easily express what we want:
 
-{{{
-module S = Set.Make (String) 
+ module S = Set.Make (String) 
 
-class vars = 
-  object inherit [S.t] @expr[foldl]
-    method c_Var s _ x = S.add x s
-  end
+ class vars = 
+   object inherit [S.t] @expr[foldl]
+     method c_Var s _ x = S.add x s
+   end
  
-let vars e = S.elements (GT.transform(expr) (new vars) S.empty e
-}}}
+ let vars e = S.elements (GT.transform(expr) (new vars) S.empty e
 
 In the default version, "`@expr[foldl]`" is generated in such a way that inherited attribute value (in out case of type "`S.t`") is simply threaded through all nodes of the data structure. This behavior as such gives us nothing; however we can redefine the "interesting case" (variable occurrence) to take this occurrence into account.
 
 The next example - expression evaluator - demonstrates the case when we implement transformation class "from scratch". The appropriate class type is rather cumbersome; fortunately, the framework provides us some empty virtual class to inherit from:
 
-{{{
-class eval =
-  object inherit [string -> int, int] @expr
-    method c_Var s _ x = s x
-    method c_Int _ _ i = i
-    method c_Add s _ x y = x.GT.fx s + y.GT.fx s
-    method c_Mul s _ x y = x.GT.fx s * y.GT.fx s
-  end
-}}}
+ class eval =
+   object inherit [string -> int, int] @expr
+     method c_Var s _ x = s x
+     method c_Int _ _ i = i
+     method c_Add s _ x y = x.GT.fx s + y.GT.fx s
+     method c_Mul s _ x y = x.GT.fx s * y.GT.fx s
+   end
 
 Since we develop a new transformation, we have to take care of types for inherited and synthesized attributes (when we're extending the existing classes these types are already taken care of). Since our evaluator needs a state to bind variables, the type of inherited attribute is "`string -> int`" and the type of synthesized attribute is just "`int`". The implementations of methods are straightforward.
 
 As a final example we consider expression simplification. This time we can make use of plugin "`map`", which in default implementation just copies the data structure (beware: multiplying shared substructures):
 
-{{{
-@type expr = 
-  Add of expr * expr 
-| Mul of expr * expr 
-| Int of GT.int
-| Var of GT.string with show, foldl, map
-}}}
+ @type expr = 
+   Add of expr * expr 
+ | Mul of expr * expr 
+ | Int of GT.int
+ | Var of GT.string with show, foldl, map
 
 In the first iteration we simplify additions by performing constant calculations; we also "normalize" additions in such a way, that if it has one constant operand, then this operand occupies "left" position. The normalization makes it possible to take into account the associativity of addition:
 
-{{{
-class simplify_add =
-  let (+) a b =
-    match a, b with
-    | Int a, Int b -> Int (a+b)
-    | Int a, Add (Int b, c) 
-    | Add (Int a, c), Int b -> Add (Int (a+b), c)
-    | Add (Int a, c), Add (Int b, d) -> Add (Int (a+b), Add (c, d))
-    | _, Int _ -> Add (b, a)
-    | _ -> Add (a, b)
-    in
-    object inherit @expr[map]
-      method c_Add _ _ x y = x.GT.fx () + y.GT.fx ()
-    end
-}}}
+ class simplify_add =
+   let (+) a b =
+     match a, b with
+     | Int a, Int b -> Int (a+b)
+     | Int a, Add (Int b, c) 
+     | Add (Int a, c), Int b -> Add (Int (a+b), c)
+     | Add (Int a, c), Add (Int b, d) -> Add (Int (a+b), Add (c, d))
+     | _, Int _ -> Add (b, a)
+     | _ -> Add (a, b)
+     in
+     object inherit @expr[map]
+       method c_Add _ _ x y = x.GT.fx () + y.GT.fx ()
+     end
 
 As we can see, we again concentrated only on the "interesting case"; the implementation of infix "`+`" may look cumbersome, but this is an essential part of the transformation.
 
 Equally, we can handle the simplification of multiplication:
 
-{{{
-class simplify_mul =
-  let ( * ) a b =
-    match a, b with
-    | Int a, Int b -> Int (a*b)
-    | Int a, Mul (Int b, c) 
-    | Mul (Int a, c), Int b -> Mul (Int (a*b), c)
-    | Mul (Int a, c), Mul (Int b, d) -> Mul (Int (a*b), Add (c, d))
-    | _, Int _ -> Mul (b, a)
-    | _ -> Mul (a, b)
-  in
-  object inherit simplify_add
-    method c_Mul _ _ x y = x.GT.fx () * y.GT.fx ()
-  end
-}}}
+ class simplify_mul =
+   let ( * ) a b =
+     match a, b with
+     | Int a, Int b -> Int (a*b)
+     | Int a, Mul (Int b, c) 
+     | Mul (Int a, c), Int b -> Mul (Int (a*b), c)
+     | Mul (Int a, c), Mul (Int b, d) -> Mul (Int (a*b), Add (c, d))
+     | _, Int _ -> Mul (b, a)
+     | _ -> Mul (a, b)
+   in
+   object inherit simplify_add
+     method c_Mul _ _ x y = x.GT.fx () * y.GT.fx ()
+   end
 
 The class "`simplify_mul`" implements a decent simplifier; however, it overlooks the following equalities: "0*x=0", "0+x=x", and "1*x=x". These cases can be easily integrated into existing implementation:
 
-{{{
-class simplify_all =
-  object inherit simplify_mul as super
-    method c_Add i it x y = 
-      match super#c_Add i it x y with 
-      | Add (Int 0, a) -> a 
-      | x -> x
-    method c_Mul i it x y = 
-      match super#c_Mul i it x y with 
-      | Mul (Int 1, a) -> a 
-      | Mul (Int 0, _) -> Int 0
-      | x -> x
-      end
-}}}
+ class simplify_all =
+   object inherit simplify_mul as super
+     method c_Add i it x y = 
+       match super#c_Add i it x y with 
+       | Add (Int 0, a) -> a 
+       | x -> x
+     method c_Mul i it x y = 
+       match super#c_Mul i it x y with 
+       | Mul (Int 1, a) -> a 
+       | Mul (Int 0, _) -> Int 0
+       | x -> x
+       end
 
 The interesting part of this implementation is an explicit utilization of a superclass' methods. It may looks at first glance that we handle only top-level case; however, due to late binding, for example, "`x.GT.fx ()`" in "`simplify_mul`" implementation is bound to the overriden transformation, which is (in this particular case) is "`simplify_all`".
 
